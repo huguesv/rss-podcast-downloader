@@ -19,14 +19,14 @@ Usage: To use the script, provide the RSS feed URL and the directory where the f
 flag can be used to save additional episode details in a text file.
 
 Example:
-python ripper.py <RSS_FEED_URL> <SAVE_DIRECTORY> [--save_text]
+python ripper.py <RSS_FEED_URL> <SAVE_DIRECTORY> [--save_text] [--overwrite] [--use_date] [--take TAKE]
 
 Note:
 
 I haven't tested extensively, in my tests I included the authentication token in the URL and it worked fine.
 
 Features:
-- Downloads audio files from the provided RSS feed.
+- Downloads audio files from the provided RSS feed. Optionally specify the maximum number of entries to process.
 - Skips downloading files that already exist unless the overwrite flag is set.
 - Optionally saves additional episode details in a separate text file.
 - Sanitizes titles to create filesystem-friendly filenames.
@@ -112,17 +112,20 @@ def save_text_file(entry, filename):
         file.write(f"Published Date: {entry.get('published', 'N/A')}\n")
         file.write(f"Content: {entry.get('summary', 'N/A')}\n")
 
-def parse_and_download(content, save_dir, save_text, overwrite, use_date):
+def parse_and_download(content, save_dir, save_text, overwrite, use_date, take=-1):
     """Parse the RSS feed and download files."""
     feed = feedparser.parse(content)
 
     # Count total audio files
-    total_audio_files = sum(1 for entry in feed.entries if any(link.type == 'audio/mpeg' for link in entry.get('links', [])))
-    logging.info(f"Total audio files to download: {total_audio_files}")
+    entries = feed.entries[:take] if take != -1 else feed.entries
+    total_audio_files = sum(1 for entry in entries if any(link.type == 'audio/mpeg' for link in entry.get('links', [])))
+    logging.info(f"Total audio files to process: {total_audio_files}")
+
+    os.makedirs(save_dir, exist_ok=True)
 
     audio_file_counter = 0
     successful_downloads = 0
-    for entry in feed.entries:
+    for entry in entries:
         if 'links' in entry:
             for link in entry.links:
                 if link.type == 'audio/mpeg':
@@ -160,11 +163,12 @@ def main():
     parser.add_argument('--save_text', action='store_true', help='Flag to save text files with extra episode data')
     parser.add_argument('--overwrite', action='store_true', help='Flag to overwrite existing files')
     parser.add_argument('--use_date', action='store_true', help='Flag to use date in filename')
+    parser.add_argument('--take', default=-1, type=int, help='Number of entries to process, default is -1 for all')
     args = parser.parse_args()
 
     content = fetch_rss_feed(args.rss_url)
     if content:
-        parse_and_download(content, args.save_dir, args.save_text, args.overwrite, args.use_date)
+        parse_and_download(content, args.save_dir, args.save_text, args.overwrite, args.use_date, args.take)
 
 if __name__ == "__main__":
     main()

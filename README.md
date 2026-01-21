@@ -25,7 +25,7 @@ YYYY-MM-DD_lowercase_underbar_delimited_title.xyz
 
 ## Features
 
-- **Download Audio Files**: Automatically download audio files from the RSS feed.
+- **Download Audio Files**: Automatically download audio files from the RSS feed. Optionally specify the maximum number of entries to process.
 - **Save Episode Details**: Optionally save additional episode details in a text file.
 - **Filesystem-Friendly Filenames**: Sanitizes titles to create filenames compatible with most filesystems.
 - **Command-Line Interface**: Simple CLI for specifying the RSS feed URL and save directory.
@@ -41,8 +41,10 @@ The `--overwrite` flag can be used to force download the episode when the file a
 
 The `--use_date` flag can be used to prepend the date in the filenames, when a publication date is available.
 
+The `--take` argument can be used to specify the maximum number of entries to process.
+
 ```bash
-python rss-podcast-downloader.py <RSS_FEED_URL> <SAVE_DIRECTORY> [--save_text] [--overwrite] [--use_date]
+python rss-podcast-downloader.py <RSS_FEED_URL> <SAVE_DIRECTORY> [--save_text] [--overwrite] [--use_date] [--take TAKE]
 ```
 
 ## Requirements
