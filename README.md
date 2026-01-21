@@ -62,6 +62,12 @@ pip install -r requirements.txt
 python rss-podcast-downloader.py "http://example.com/rss" "./podcasts" --save_text
 ```
 
+**Save Audio Files + Overwrite Existing + Text Files with Episode Details**
+
+```bash
+python rss-podcast-downloader.py "http://example.com/rss" "./podcasts" --save_text --overwrite
+```
+
 **Save Audio Files Only**
 
 ```bash

@@ -27,6 +27,7 @@ I haven't tested extensively, in my tests I included the authentication token in
 
 Features:
 - Downloads audio files from the provided RSS feed.
+- Skips downloading files that already exist unless the overwrite flag is set.
 - Optionally saves additional episode details in a separate text file.
 - Sanitizes titles to create filesystem-friendly filenames.
 - Allows for command-line arguments to specify RSS feed and save directory.
@@ -111,7 +112,7 @@ def save_text_file(entry, filename):
         file.write(f"Published Date: {entry.get('published', 'N/A')}\n")
         file.write(f"Content: {entry.get('summary', 'N/A')}\n")
 
-def parse_and_download(content, save_dir, save_text):
+def parse_and_download(content, save_dir, save_text, overwrite, use_date):
     """Parse the RSS feed and download files."""
     feed = feedparser.parse(content)
 
@@ -126,13 +127,21 @@ def parse_and_download(content, save_dir, save_text):
             for link in entry.links:
                 if link.type == 'audio/mpeg':
                     audio_file_counter += 1
+                    logging.info(f"Processing audio file {audio_file_counter} of {total_audio_files}")
+
                     date_str = entry.get('published', None)
-                    title = sanitize_title(entry.title, date_str)
+                    title = sanitize_title(entry.title, date_str if use_date else None)
 
                     # Parse URL for file extension / remove Query String, etc.
                     parsed_url = urlparse(unquote(link.href))
                     _, file_extension = os.path.splitext(parsed_url.path)
                     filename = os.path.join(save_dir, title + file_extension)
+
+                    # Check if file already exists
+                    if os.path.exists(filename) and not overwrite:
+                        logging.info(f"Skipping existing file: {filename}")
+                        successful_downloads += 1
+                        continue
 
                     # Attempt to download the file
                     if download_file(link.href, filename):
@@ -140,7 +149,6 @@ def parse_and_download(content, save_dir, save_text):
                         if save_text:
                             logging.info(f"Saving additional details in text file {filename}")
                             save_text_file(entry, filename)
-                    logging.info(f"Downloading audio file {audio_file_counter} of {total_audio_files}")
                     logging.info("Sleeping for 1 second...")
                     time.sleep(1)
     logging.info("Completed! Successfully downloaded {} / {} audio files".format(successful_downloads, total_audio_files))
@@ -150,11 +158,13 @@ def main():
     parser.add_argument('rss_url', help='RSS feed URL (Include authentication token if applicable)')
     parser.add_argument('save_dir', help='Directory to save downloaded files')
     parser.add_argument('--save_text', action='store_true', help='Flag to save text files with extra episode data')
+    parser.add_argument('--overwrite', action='store_true', help='Flag to overwrite existing files')
+    parser.add_argument('--use_date', action='store_true', help='Flag to use date in filename')
     args = parser.parse_args()
 
     content = fetch_rss_feed(args.rss_url)
     if content:
-        parse_and_download(content, args.save_dir, args.save_text)
+        parse_and_download(content, args.save_dir, args.save_text, args.overwrite, args.use_date)
 
 if __name__ == "__main__":
     main()
