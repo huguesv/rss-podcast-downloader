@@ -11,13 +11,17 @@ collection from their Patreon RSS feed...It has not been tested extensively, but
 It will only download podcast entries that are published with the link type, `audio/mpeg`. Furthermore, at this time
 
 
-The filenames have an opinionated convention and are based on the following format:
+The filenames have a convention and are based on the following format:
+
+```text
+lowercase_underbar_delimited_title.xyz
+```
+
+You can prepend the publication date of the podcast episode by using `--use_date`:
 
 ```text
 YYYY-MM-DD_lowercase_underbar_delimited_title.xyz
 ```
-
-The prepended date is the publication date of the podcast episode.
 
 ## Features
 
@@ -29,10 +33,16 @@ The prepended date is the publication date of the podcast episode.
 
 ## Usage
 
-To use this script, you need to provide the RSS feed URL and the directory where the files will be saved. The `--save_text` flag can be used to save additional episode details in a text file.
+To use this script, you need to provide the RSS feed URL and the directory where the files will be saved.
+
+The `--save_text` flag can be used to save additional episode details in a text file.
+
+The `--overwrite` flag can be used to force download the episode when the file already exists.
+
+The `--use_date` flag can be used to prepend the date in the filenames, when a publication date is available.
 
 ```bash
-python rss-podcast-downloader.py <RSS_FEED_URL> <SAVE_DIRECTORY> [--save_text]
+python rss-podcast-downloader.py <RSS_FEED_URL> <SAVE_DIRECTORY> [--save_text] [--overwrite] [--use_date]
 ```
 
 ## Requirements
